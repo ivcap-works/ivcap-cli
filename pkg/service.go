@@ -18,6 +18,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -74,7 +75,15 @@ func ListServicesRaw(ctxt context.Context, cmd *ListRequest, adpt *adapter.Adapt
 //		Id   string `json:"id"`
 //		Name string `json:"name"`
 //	}
+
+// ErrMissingServiceName is returned before the request is sent. The API also
+// refuses a service without a name, but its error is less clear.
+var ErrMissingServiceName = errors.New("the service description must have a 'name'")
+
 func CreateServiceRaw(ctxt context.Context, cmd *ServiceCreateRequestBody, adpt *adapter.Adapter, logger *log.Logger) (adapter.Payload, error) {
+	if cmd.Name == "" {
+		return nil, ErrMissingServiceName
+	}
 	body, err := json.MarshalIndent(*cmd, "", "  ")
 	if err != nil {
 		logger.Error("error marshalling body.", log.Error(err))
@@ -108,6 +117,9 @@ func CreateService(ctxt context.Context, cmd *ServiceCreateRequestBody, adpt *ad
 // }
 
 func UpdateServiceRaw(ctxt context.Context, id string, createAnyway bool, cmd *ServiceUpdateRequestBody, adpt *adapter.Adapter, logger *log.Logger) (adapter.Payload, error) {
+	if cmd.Name == "" {
+		return nil, ErrMissingServiceName
+	}
 	body, err := json.MarshalIndent(*cmd, "", "  ")
 	if err != nil {
 		logger.Error("error marshalling body.", log.Error(err))

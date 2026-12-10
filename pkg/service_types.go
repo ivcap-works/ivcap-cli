@@ -32,8 +32,8 @@ type ServiceCreateRequestBody struct {
 	Policy string `form:"policy" json:"policy" xml:"policy"`
 	// ID
 	ID string `form:"id" json:"id" xml:"id"`
-	// Optional provider provided name
-	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Name of the service
+	Name string `form:"name" json:"name" xml:"name"`
 	// More detailed description of the service
 	Description string `form:"description" json:"description" xml:"description"`
 	// Optional tags defined for service to help in categorising them
@@ -53,8 +53,8 @@ type ServiceUpdateRequestBody struct {
 	Policy string `form:"policy" json:"policy" xml:"policy"`
 	// ID
 	ID string `form:"id" json:"id" xml:"id"`
-	// Optional provider provided name
-	Name *string `form:"name,omitempty" json:"name,omitempty" xml:"name,omitempty"`
+	// Name of the service
+	Name string `form:"name" json:"name" xml:"name"`
 	// More detailed description of the service
 	Description string `form:"description" json:"description" xml:"description"`
 	// Optional tags defined for service to help in categorising them
