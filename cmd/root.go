@@ -155,14 +155,19 @@ func Execute(version string) {
 	// Print errors ourselves so we can append an actionable hint on auth failures.
 	rootCmd.SilenceErrors = true
 	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, "Error:", err)
-		if hint := authErrorHint(err); hint != "" {
-			fmt.Fprintln(os.Stderr, "\n"+hint)
-		}
+		printError(os.Stderr, err)
 		os.Exit(1)
 	}
 	if err := saveHistory(); err != nil {
 		os.Exit(1)
+	}
+}
+
+func printError(w io.Writer, err error) {
+	// An API error can contain the response body, which ends with a newline.
+	fmt.Fprintln(w, "Error:", strings.TrimRight(err.Error(), "\r\n"))
+	if hint := authErrorHint(err); hint != "" {
+		fmt.Fprintln(w, "\n"+hint)
 	}
 }
 
@@ -172,6 +177,12 @@ func Execute(version string) {
 // it, so the hint steers the user to switch projects before suggesting a full
 // re-login; otherwise it points at the session.
 func authErrorHint(err error) string {
+	// A 403 means the session is valid, so a hint to log in again is wrong.
+	var apiErr *adpt.ApiError
+	if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusForbidden {
+		return "You are logged in, but you may not do this. Check that your current account or\n" +
+			"project owns the resource, or ask its owner for access."
+	}
 	var ue *adpt.UnauthorizedError
 	if !errors.As(err, &ue) {
 		return ""
